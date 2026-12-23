@@ -3,9 +3,14 @@ import { useNavigate, useParams } from "react-router-dom";
 
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import { openStreetMapLink } from "@/lib/location";
 import { useDestinations } from "@/queries/destinations";
 import { useCreateTrek, useMyTreks, useUpdateTrek } from "@/queries/organizerTreks";
-import type { DifficultyLevel, TrekFormValues } from "@/types";
+import type { DifficultyLevel, TrekFormValues, TrekStartPointInput } from "@/types";
+
+// A rough box around India. A point outside it is warned about (not blocked),
+// in case the organiser swapped latitude and longitude or mistyped.
+const INDIA_BOX = { minLat: 6, maxLat: 38, minLon: 68, maxLon: 98 };
 
 const DIFFICULTIES: DifficultyLevel[] = ["easy", "moderate", "difficult", "challenging"];
 
@@ -53,8 +58,19 @@ export function TrekFormPage() {
   const [slugEdited, setSlugEdited] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // Start point kept as text so the inputs can be cleared; parsed on submit.
+  const [startLat, setStartLat] = useState("");
+  const [startLon, setStartLon] = useState("");
+  const [startLabel, setStartLabel] = useState("");
+  const [startNote, setStartNote] = useState("");
+  const [startError, setStartError] = useState<string | null>(null);
+
   useEffect(() => {
     if (existingTrek) {
+      setStartLat(existingTrek.start_latitude != null ? String(existingTrek.start_latitude) : "");
+      setStartLon(existingTrek.start_longitude != null ? String(existingTrek.start_longitude) : "");
+      setStartLabel(existingTrek.start_point_label ?? "");
+      setStartNote(existingTrek.start_point_note ?? "");
       setForm({
         title: existingTrek.title,
         destination_id: existingTrek.destination_id,
@@ -89,14 +105,70 @@ export function TrekFormPage() {
     }
   };
 
+  const latNum = startLat.trim() === "" ? null : Number(startLat);
+  const lonNum = startLon.trim() === "" ? null : Number(startLon);
+  const bothCoordsValid =
+    latNum != null && lonNum != null && Number.isFinite(latNum) && Number.isFinite(lonNum);
+  const outsideIndia =
+    bothCoordsValid &&
+    (latNum < INDIA_BOX.minLat ||
+      latNum > INDIA_BOX.maxLat ||
+      lonNum < INDIA_BOX.minLon ||
+      lonNum > INDIA_BOX.maxLon);
+
+  // Turn the start-point inputs into the API payload, or return an error string.
+  const buildStartPoint = (): { value: TrekStartPointInput } | { error: string } => {
+    const latEmpty = startLat.trim() === "";
+    const lonEmpty = startLon.trim() === "";
+    if (latEmpty && lonEmpty) {
+      // No point: clear everything.
+      return { value: { start_latitude: null, start_longitude: null, start_point_label: null, start_point_note: null } };
+    }
+    if (latEmpty || lonEmpty) {
+      return { error: "Enter both latitude and longitude, or leave both empty." };
+    }
+    if (!Number.isFinite(latNum) || !Number.isFinite(lonNum)) {
+      return { error: "Latitude and longitude must be numbers." };
+    }
+    if ((latNum as number) < -90 || (latNum as number) > 90) {
+      return { error: "Latitude must be between -90 and 90." };
+    }
+    if ((lonNum as number) < -180 || (lonNum as number) > 180) {
+      return { error: "Longitude must be between -180 and 180." };
+    }
+    if (latNum === 0 && lonNum === 0) {
+      return { error: "(0, 0) is not a valid starting point." };
+    }
+    if (startLabel.trim() === "") {
+      return { error: "Add a short label for the starting point (e.g. the meeting place)." };
+    }
+    return {
+      value: {
+        start_latitude: latNum as number,
+        start_longitude: lonNum as number,
+        start_point_label: startLabel.trim(),
+        start_point_note: startNote.trim() === "" ? null : startNote.trim(),
+      },
+    };
+  };
+
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError(null);
+    setStartError(null);
+
+    const startResult = buildStartPoint();
+    if ("error" in startResult) {
+      setStartError(startResult.error);
+      return;
+    }
+
+    const payload = { ...form, ...startResult.value };
     try {
       if (isEditMode && trekId) {
-        await updateTrek.mutateAsync({ trekId, payload: form });
+        await updateTrek.mutateAsync({ trekId, payload });
       } else {
-        await createTrek.mutateAsync(form);
+        await createTrek.mutateAsync(payload);
       }
       navigate("/organizer/treks");
     } catch {
@@ -230,6 +302,72 @@ export function TrekFormPage() {
               className="mt-1 w-full rounded-lg border border-moss/30 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blaze/50"
             />
           </label>
+
+          <fieldset className="space-y-3 rounded-xl border border-moss/20 p-4">
+            <legend className="px-1 text-sm font-medium text-pine">Starting point (optional)</legend>
+            <p className="text-xs text-moss">
+              Use the exact place trekkers start walking. Check it on a map before saving. Leave both
+              coordinates empty if you do not have an exact point.
+            </p>
+            <div className="grid grid-cols-2 gap-4">
+              <label className="block text-sm font-medium text-pine">
+                Latitude
+                <input
+                  value={startLat}
+                  onChange={(e) => setStartLat(e.target.value)}
+                  inputMode="decimal"
+                  placeholder="e.g. 12.3456"
+                  className="num mt-1 w-full rounded-lg border border-moss/30 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blaze/50"
+                />
+              </label>
+              <label className="block text-sm font-medium text-pine">
+                Longitude
+                <input
+                  value={startLon}
+                  onChange={(e) => setStartLon(e.target.value)}
+                  inputMode="decimal"
+                  placeholder="e.g. 77.1234"
+                  className="num mt-1 w-full rounded-lg border border-moss/30 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blaze/50"
+                />
+              </label>
+            </div>
+            <label className="block text-sm font-medium text-pine">
+              Start point label
+              <input
+                value={startLabel}
+                onChange={(e) => setStartLabel(e.target.value)}
+                placeholder="e.g. Papagni Mutt base, near the temple gate"
+                className="mt-1 w-full rounded-lg border border-moss/30 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blaze/50"
+              />
+            </label>
+            <label className="block text-sm font-medium text-pine">
+              Start point note
+              <textarea
+                value={startNote}
+                onChange={(e) => setStartNote(e.target.value)}
+                rows={2}
+                placeholder="Anything that helps trekkers find the exact spot."
+                className="mt-1 w-full rounded-lg border border-moss/30 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blaze/50"
+              />
+            </label>
+            {bothCoordsValid && (
+              <a
+                href={openStreetMapLink(latNum as number, lonNum as number)}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-block text-sm font-medium text-canopy underline"
+              >
+                Check this point on OpenStreetMap
+              </a>
+            )}
+            {outsideIndia && (
+              <p className="text-sm text-amber-600">
+                This point is outside India. Please double-check the latitude and longitude (they may be
+                swapped).
+              </p>
+            )}
+            {startError && <p className="text-sm text-red-600">{startError}</p>}
+          </fieldset>
           <label className="block text-sm font-medium text-pine">
             Itinerary
             <textarea

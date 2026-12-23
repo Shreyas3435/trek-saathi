@@ -1,7 +1,21 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { api } from "@/lib/api";
-import type { OrganizerProfile, PlatformStats, User, UserRole, VerificationStatus } from "@/types";
+import type {
+  Destination,
+  OrganizerProfile,
+  PlatformStats,
+  User,
+  UserRole,
+  VerificationStatus,
+} from "@/types";
+
+export interface DestinationLocationPayload {
+  latitude: number | null;
+  longitude: number | null;
+  location_label: string | null;
+  location_source: string | null;
+}
 
 export function usePlatformStats() {
   return useQuery({
@@ -46,6 +60,29 @@ export function useUpdateOrganizerVerification() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin-organizers"] });
+    },
+  });
+}
+
+export function useUpdateDestinationLocation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      destinationId,
+      payload,
+    }: {
+      destinationId: string;
+      payload: DestinationLocationPayload;
+    }) => {
+      const { data } = await api.patch<Destination>(
+        `/admin/destinations/${destinationId}/location`,
+        payload,
+      );
+      return data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["destinations"] });
+      queryClient.invalidateQueries({ queryKey: ["destination"] });
     },
   });
 }

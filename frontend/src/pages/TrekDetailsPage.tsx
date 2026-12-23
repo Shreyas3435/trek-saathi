@@ -2,6 +2,7 @@ import { Calendar, MapPin, Users } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { Link, useParams } from "react-router-dom";
 
+import { LocationMap } from "@/components/map/LocationMap";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { useAuth } from "@/context/AuthContext";
@@ -123,6 +124,14 @@ export function TrekDetailsPage() {
             <p className="mt-2 text-pine/90">{trek.organizer.organization_name}</p>
             {trek.organizer.about && <p className="mt-1 text-sm text-moss">{trek.organizer.about}</p>}
           </div>
+
+          <LocationMap
+            context="trek"
+            trek={trek}
+            destination={trek.destination}
+            organizerName={trek.organizer.organization_name}
+            className="mt-10 border-t border-moss/15 pt-8"
+          />
 
           <div className="mt-10 border-t border-moss/15 pt-8">
             <h2 className="font-display text-lg font-semibold text-pine">Reviews</h2>
