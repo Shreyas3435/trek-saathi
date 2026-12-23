@@ -174,6 +174,8 @@ export function BookingDetailsPage() {
         pickupLocation={detail.pickup_location}
         status={detail.status}
         organizerContact={detail.organizer_contact}
+        destination={detail.trek.destination}
+        organizerName={detail.trek.organizer.organization_name}
       />
 
       <Card className="p-5 text-sm text-pine/80">

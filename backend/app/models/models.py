@@ -108,6 +108,13 @@ class Destination(Base):
     description = Column(Text, nullable=True)
     cover_image_url = Column(String, nullable=True)
     is_popular = Column(Boolean, default=False, nullable=False)
+    # Optional general location for the place, set by an admin. Points only (we
+    # never store or draw a route). latitude/longitude are set together or both
+    # left null; location_source records where the coordinate came from.
+    latitude = Column(Float, nullable=True)
+    longitude = Column(Float, nullable=True)
+    location_label = Column(String, nullable=True)
+    location_source = Column(String, nullable=True)
 
     treks = relationship("Trek", back_populates="destination")
 
@@ -136,6 +143,12 @@ class Trek(Base):
     gallery_image_urls = Column(Text, nullable=True)
     is_featured = Column(Boolean, default=False, nullable=False)
     is_active = Column(Boolean, default=True, nullable=False)
+    # Optional starting point entered by the organizer running the trek. Points
+    # only; a route is never stored or drawn. lat/lon set together or both null.
+    start_latitude = Column(Float, nullable=True)
+    start_longitude = Column(Float, nullable=True)
+    start_point_label = Column(String, nullable=True)
+    start_point_note = Column(Text, nullable=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
 

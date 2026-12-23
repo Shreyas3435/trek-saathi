@@ -39,6 +39,8 @@ export function OrganizerBookingPage() {
         numParticipants={detail.num_participants}
         pickupLocation={detail.pickup_location}
         status={detail.status}
+        destination={detail.trek.destination}
+        organizerName={detail.trek.organizer.organization_name}
       />
 
       <Card className="p-5">

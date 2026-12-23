@@ -41,6 +41,11 @@ export interface Destination {
   description: string | null;
   cover_image_url: string | null;
   is_popular: boolean;
+  // Optional general-location point, set by an admin. Nullable; never a route.
+  latitude: number | null;
+  longitude: number | null;
+  location_label: string | null;
+  location_source: string | null;
 }
 
 export interface Trek {
@@ -64,6 +69,11 @@ export interface Trek {
   gallery_image_urls: string | null;
   is_featured: boolean;
   is_active: boolean;
+  // Optional starting point entered by the organizer. Nullable; never a route.
+  start_latitude: number | null;
+  start_longitude: number | null;
+  start_point_label: string | null;
+  start_point_note: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -91,6 +101,31 @@ export interface TrekFormValues {
   gallery_image_urls: string;
   is_featured: boolean;
   is_active: boolean;
+}
+
+// What the trek form sends for the optional start point. Latitude/longitude are
+// numbers when a point is set, or both null; a label is required with a point.
+export interface TrekStartPointInput {
+  start_latitude: number | null;
+  start_longitude: number | null;
+  start_point_label: string | null;
+  start_point_note: string | null;
+}
+
+// A resolved map point for display: either a trek start point or a destination's
+// general location. The UI never fabricates this from anything but stored data.
+export type MapPointKind = "start" | "destination";
+
+export interface MapPoint {
+  kind: MapPointKind;
+  latitude: number;
+  longitude: number;
+  label: string;
+  // A human-readable source line, e.g. "Starting point given by <organiser>".
+  source: string;
+  note: string | null;
+  // True only for a trek start point (shows a Google Maps directions link).
+  isStartPoint: boolean;
 }
 
 export interface Booking {

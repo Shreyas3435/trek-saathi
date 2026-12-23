@@ -1,10 +1,11 @@
 import { Calendar, MapPin, Phone, Users } from "lucide-react";
 import { Link } from "react-router-dom";
 
+import { LocationMap } from "@/components/map/LocationMap";
 import { StatusBadge } from "@/components/StatusBadge";
 import { Card } from "@/components/ui/Card";
 import { formatDate, formatPrice } from "@/lib/utils";
-import type { BookingStatus, OrganizerContact, Trek } from "@/types";
+import type { BookingStatus, Destination, OrganizerContact, Trek } from "@/types";
 
 interface BookingSummaryProps {
   trek: Trek;
@@ -13,6 +14,10 @@ interface BookingSummaryProps {
   status: BookingStatus;
   // Shown to the trekker only once confirmed; the server sends null otherwise.
   organizerContact?: OrganizerContact | null;
+  // Passed when the full trek relations are available, so the map can fall back
+  // to the destination's general location and name the organiser.
+  destination?: Destination | null;
+  organizerName?: string | null;
 }
 
 export function BookingSummary({
@@ -21,7 +26,10 @@ export function BookingSummary({
   pickupLocation,
   status,
   organizerContact,
+  destination,
+  organizerName,
 }: BookingSummaryProps) {
+  const showMap = destination != null || trek.start_latitude != null;
   return (
     <Card className="p-5">
       <div className="flex items-start justify-between gap-3">
@@ -86,6 +94,16 @@ export function BookingSummary({
           </div>
         )}
       </div>
+
+      {showMap && (
+        <LocationMap
+          context="trek"
+          trek={trek}
+          destination={destination}
+          organizerName={organizerName}
+          className="mt-4 border-t border-moss/15 pt-4"
+        />
+      )}
     </Card>
   );
 }

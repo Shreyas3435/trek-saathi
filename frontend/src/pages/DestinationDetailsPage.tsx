@@ -1,5 +1,6 @@
 import { useParams } from "react-router-dom";
 
+import { LocationMap } from "@/components/map/LocationMap";
 import { TrekCard } from "@/components/TrekCard";
 import { useDestination } from "@/queries/destinations";
 import { useTreks } from "@/queries/treks";
@@ -32,6 +33,8 @@ export function DestinationDetailsPage() {
 
       <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
         {destination.description && <p className="max-w-2xl text-pine/80">{destination.description}</p>}
+
+        <LocationMap context="destination" destination={destination} className="mt-8 max-w-2xl" />
 
         <h2 className="mt-10 font-display text-xl font-semibold text-pine">Treks in {destination.name}</h2>
         <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">

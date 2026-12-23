@@ -4,6 +4,7 @@ import {
   Compass,
   Heart,
   LayoutDashboard,
+  MapPin,
   ShieldCheck,
   Star,
   UserCog,
@@ -26,6 +27,7 @@ import { PlaceholderPage } from "@/pages/PlaceholderPage";
 import { RegisterPage } from "@/pages/RegisterPage";
 import { SearchResultsPage } from "@/pages/SearchResultsPage";
 import { TrekDetailsPage } from "@/pages/TrekDetailsPage";
+import { AdminDestinationsPage } from "@/pages/admin/AdminDestinationsPage";
 import { AdminOrganizerVerificationPage } from "@/pages/admin/AdminOrganizerVerificationPage";
 import { AdminOverviewPage } from "@/pages/admin/AdminOverviewPage";
 import { AdminUsersPage } from "@/pages/admin/AdminUsersPage";
@@ -61,6 +63,7 @@ const ORGANIZER_NAV_ITEMS: DashboardNavItem[] = [
 const ADMIN_NAV_ITEMS: DashboardNavItem[] = [
   { to: "/admin", label: "Overview", icon: LayoutDashboard, end: true },
   { to: "/admin/organizers", label: "Organizer verification", icon: ShieldCheck },
+  { to: "/admin/destinations", label: "Destination locations", icon: MapPin },
   { to: "/admin/users", label: "Users", icon: Users },
 ];
 
@@ -150,6 +153,7 @@ export function App() {
         <Route element={<AdminDashboardLayout />}>
           <Route path="admin" element={<AdminOverviewPage />} />
           <Route path="admin/organizers" element={<AdminOrganizerVerificationPage />} />
+          <Route path="admin/destinations" element={<AdminDestinationsPage />} />
           <Route path="admin/users" element={<AdminUsersPage />} />
         </Route>
 

@@ -3,7 +3,17 @@ from sqlalchemy.orm import Session
 
 from app.core.deps import require_role
 from app.db.session import get_db
-from app.models.models import Booking, OrganizerProfile, Review, Trek, User, UserRole, VerificationStatus
+from app.models.models import (
+    Booking,
+    Destination,
+    OrganizerProfile,
+    Review,
+    Trek,
+    User,
+    UserRole,
+    VerificationStatus,
+)
+from app.schemas.trek import DestinationLocationUpdate, DestinationOut
 from app.schemas.user import OrganizerProfileOut, OrganizerVerificationUpdate, UserOut
 
 router = APIRouter(dependencies=[Depends(require_role(UserRole.ADMIN))])
@@ -53,6 +63,29 @@ def update_organizer_verification(
     db.commit()
     db.refresh(organizer)
     return organizer
+
+
+@router.patch("/destinations/{destination_id}/location", response_model=DestinationOut)
+def update_destination_location(
+    destination_id: str,
+    payload: DestinationLocationUpdate,
+    db: Session = Depends(get_db),
+) -> Destination:
+    # Admin-only (the router dependency enforces the role). Sets or clears a
+    # destination's general-location point. The schema has already validated the
+    # coordinate pair and required a label and source when a point is given.
+    destination = db.get(Destination, destination_id)
+    if destination is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Destination not found")
+
+    destination.latitude = payload.latitude
+    destination.longitude = payload.longitude
+    destination.location_label = payload.location_label
+    destination.location_source = payload.location_source
+    db.add(destination)
+    db.commit()
+    db.refresh(destination)
+    return destination
 
 
 @router.delete("/reviews/{review_id}", status_code=status.HTTP_204_NO_CONTENT)
