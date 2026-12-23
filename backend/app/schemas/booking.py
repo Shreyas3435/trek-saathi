@@ -69,8 +69,17 @@ class ReviewOut(BaseModel):
     model_config = {"from_attributes": True}
 
 
+class ReviewerOut(BaseModel):
+    # Only the public identity of a reviewer. Account email, phone, role and
+    # active state are intentionally omitted from review listings.
+    id: str
+    full_name: str
+
+    model_config = {"from_attributes": True}
+
+
 class ReviewWithUser(ReviewOut):
-    user: UserOut
+    user: ReviewerOut
 
     model_config = {"from_attributes": True}
 

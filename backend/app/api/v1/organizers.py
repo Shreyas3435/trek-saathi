@@ -6,12 +6,17 @@ from app.core.deps import require_role
 from app.db.session import get_db
 from app.models.models import Booking, BookingStatus, OrganizerProfile, Review, Trek, User, UserRole
 from app.schemas.booking import ReviewWithUserAndTrek
-from app.schemas.user import OrganizerProfileCreate, OrganizerProfileOut, OrganizerProfileUpdate
+from app.schemas.user import (
+    OrganizerProfileCreate,
+    OrganizerProfileOut,
+    OrganizerProfileUpdate,
+    OrganizerPublicOut,
+)
 
 router = APIRouter()
 
 
-@router.get("", response_model=list[OrganizerProfileOut])
+@router.get("", response_model=list[OrganizerPublicOut])
 def list_organizers(db: Session = Depends(get_db)) -> list[OrganizerProfile]:
     return db.query(OrganizerProfile).order_by(OrganizerProfile.organization_name.asc()).all()
 
@@ -64,7 +69,7 @@ def get_my_organizer_reviews(
     )
 
 
-@router.get("/{organizer_id}", response_model=OrganizerProfileOut)
+@router.get("/{organizer_id}", response_model=OrganizerPublicOut)
 def get_organizer(organizer_id: str, db: Session = Depends(get_db)) -> OrganizerProfile:
     organizer = db.get(OrganizerProfile, organizer_id)
     if organizer is None:

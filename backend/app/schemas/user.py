@@ -1,4 +1,5 @@
 from datetime import datetime
+from typing import Literal
 
 from pydantic import BaseModel, EmailStr, Field
 
@@ -13,7 +14,9 @@ class UserBase(BaseModel):
 
 class UserCreate(UserBase):
     password: str = Field(min_length=8)
-    role: UserRole = UserRole.TREKKER
+    # Self-service registration may only create trekker or organizer accounts.
+    # Any other value (e.g. admin) is rejected with 422. Default is trekker.
+    role: Literal[UserRole.TREKKER, UserRole.ORGANIZER] = UserRole.TREKKER
 
 
 class UserUpdate(BaseModel):
@@ -61,6 +64,24 @@ class OrganizerProfileUpdate(BaseModel):
 class OrganizerProfileOut(OrganizerProfileBase):
     id: str
     user_id: str
+    verification_status: VerificationStatus
+    created_at: datetime
+
+    model_config = {"from_attributes": True}
+
+
+class OrganizerPublicOut(BaseModel):
+    # Fields safe to show on pages that need no login. Written out on purpose
+    # (not inherited), so a private field added to the profile base later is
+    # never exposed here by accident. Contact email, contact phone and user_id
+    # are intentionally omitted.
+    id: str
+    organization_name: str
+    logo_url: str | None = None
+    cover_image_url: str | None = None
+    about: str | None = None
+    website_url: str | None = None
+    instagram_url: str | None = None
     verification_status: VerificationStatus
     created_at: datetime
 
