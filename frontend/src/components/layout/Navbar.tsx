@@ -1,3 +1,4 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { Menu, Mountain, X } from "lucide-react";
 import { useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
@@ -22,10 +23,14 @@ const DASHBOARD_PATH: Record<UserRole, string> = {
 export function Navbar() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [menuOpen, setMenuOpen] = useState(false);
 
   const handleLogout = () => {
     logout();
+    // Drop every cached query so the next person on a shared browser cannot see
+    // the previous person's bookings or details.
+    queryClient.clear();
     setMenuOpen(false);
     navigate("/");
   };

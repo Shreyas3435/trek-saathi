@@ -1,10 +1,28 @@
+import re
 from datetime import datetime
+from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from app.models.models import BookingStatus
-from app.schemas.trek import TrekOut
+from app.schemas.trek import TrekOut, TrekWithRelations
 from app.schemas.user import UserOut
+
+_PHONE_RE = re.compile(r"^\+?\d{10,15}$")
+
+
+def _normalize_phone(value: str) -> str:
+    cleaned = value.replace(" ", "").replace("-", "")
+    if not _PHONE_RE.match(cleaned):
+        raise ValueError("Phone number must be 10 to 15 digits, optionally starting with +.")
+    return cleaned
+
+
+def _clean_name(value: str) -> str:
+    cleaned = value.strip()
+    if not 1 <= len(cleaned) <= 100:
+        raise ValueError("Name must be 1 to 100 characters.")
+    return cleaned
 
 
 class BookingCreate(BaseModel):
@@ -85,6 +103,115 @@ class ReviewWithUser(ReviewOut):
 
 
 class ReviewWithUserAndTrek(ReviewWithUser):
+    trek: TrekOut
+
+    model_config = {"from_attributes": True}
+
+
+# --- Booking details (per-participant and emergency contact) ------------------
+
+DetailsState = Literal[
+    "missing",
+    "ready",
+    "not_confirmed",
+    "organizer_not_verified",
+    "window_ended",
+    "closed",
+]
+
+
+class ParticipantIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    name: str
+    age: int
+
+    @field_validator("name")
+    @classmethod
+    def _validate_name(cls, value: str) -> str:
+        return _clean_name(value)
+
+    @field_validator("age")
+    @classmethod
+    def _validate_age(cls, value: int) -> int:
+        if not 1 <= value <= 120:
+            raise ValueError("Age must be between 1 and 120.")
+        return value
+
+
+class BookingDetailsInput(BaseModel):
+    # Unknown fields are rejected so a stale or malicious client cannot smuggle
+    # extra data into the row.
+    model_config = ConfigDict(extra="forbid")
+
+    participants: list[ParticipantIn] = Field(min_length=1)
+    emergency_contact_name: str
+    emergency_contact_phone: str
+
+    @field_validator("emergency_contact_name")
+    @classmethod
+    def _validate_contact_name(cls, value: str) -> str:
+        return _clean_name(value)
+
+    @field_validator("emergency_contact_phone")
+    @classmethod
+    def _validate_contact_phone(cls, value: str) -> str:
+        return _normalize_phone(value)
+
+
+class ParticipantOut(BaseModel):
+    name: str
+    age: int
+
+    model_config = {"from_attributes": True}
+
+
+class BookingDetailsData(BaseModel):
+    participants: list[ParticipantOut]
+    emergency_contact_name: str | None = None
+    emergency_contact_phone: str | None = None
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
+
+    model_config = {"from_attributes": True}
+
+
+class TrekkerContactOut(BaseModel):
+    # email and phone_number are nulled server-side when the viewer may not see
+    # them, so hidden values never reach the browser.
+    full_name: str
+    email: str | None = None
+    phone_number: str | None = None
+
+
+class OrganizerContactOut(BaseModel):
+    email: str | None = None
+    phone: str | None = None
+
+
+class BookingDetailOut(BookingOut):
+    trek: TrekWithRelations
+    organizer_contact: OrganizerContactOut | None = None
+    trekker: TrekkerContactOut
+    details: BookingDetailsData | None = None
+    details_state: DetailsState
+
+    model_config = {"from_attributes": True}
+
+
+class BookingRequestUserOut(BaseModel):
+    # Trekker fields shown to an organizer in their request list. email and
+    # phone_number are nulled for rejected/cancelled bookings.
+    id: str
+    full_name: str
+    email: str | None = None
+    phone_number: str | None = None
+
+    model_config = {"from_attributes": True}
+
+
+class OrganizerBookingRequestOut(BookingOut):
+    user: BookingRequestUserOut
     trek: TrekOut
 
     model_config = {"from_attributes": True}

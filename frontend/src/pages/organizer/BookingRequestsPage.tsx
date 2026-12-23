@@ -1,3 +1,5 @@
+import { Link } from "react-router-dom";
+
 import { StatusBadge } from "@/components/StatusBadge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -19,8 +21,16 @@ export function BookingRequestsPage() {
           <Card key={request.id} className="p-4">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
               <div>
+                {request.trek && (
+                  <Link
+                    to={`/treks/${request.trek.slug}`}
+                    className="text-sm font-medium text-blaze hover:underline"
+                  >
+                    {request.trek.title}
+                  </Link>
+                )}
                 <p className="font-medium text-pine">{request.user.full_name}</p>
-                <p className="text-sm text-moss">{request.user.email}</p>
+                {request.user.email && <p className="text-sm text-moss">{request.user.email}</p>}
                 {request.contact_phone && <p className="text-sm text-moss">{request.contact_phone}</p>}
                 <p className="mt-2 text-sm text-pine/80">
                   <span className="num">{request.num_participants}</span> participant
@@ -31,6 +41,12 @@ export function BookingRequestsPage() {
                   <p className="mt-1 text-sm italic text-moss">&ldquo;{request.special_requests}&rdquo;</p>
                 )}
                 <p className="mt-1 text-xs text-moss">Requested {formatDate(request.created_at)}</p>
+                <Link
+                  to={`/organizer/bookings/${request.id}`}
+                  className="mt-1 inline-block text-sm font-medium text-blaze hover:underline"
+                >
+                  Open booking
+                </Link>
               </div>
               <StatusBadge status={request.status} />
             </div>

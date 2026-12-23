@@ -58,7 +58,15 @@ export function BookingHistoryPage() {
                 {formatPrice(booking.trek.price * booking.num_participants)}
               </p>
             </div>
-            <StatusBadge status={booking.status} />
+            <div className="flex items-center gap-3">
+              <StatusBadge status={booking.status} />
+              <Link
+                to={`/bookings/${booking.id}`}
+                className="text-sm font-medium text-blaze hover:underline"
+              >
+                View / add details
+              </Link>
+            </div>
           </Card>
         ))}
       </div>

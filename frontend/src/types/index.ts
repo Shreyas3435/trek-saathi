@@ -114,6 +114,66 @@ export interface BookingWithUser extends Booking {
   user: User;
 }
 
+// Organizer's booking-request list. email/phone are null for rejected or
+// cancelled bookings; trek is included so the list can name the trek.
+export interface OrganizerBookingRequest extends Booking {
+  user: {
+    id: string;
+    full_name: string;
+    email: string | null;
+    phone_number: string | null;
+  };
+  trek: Trek;
+}
+
+export type DetailsState =
+  | "missing"
+  | "ready"
+  | "not_confirmed"
+  | "organizer_not_verified"
+  | "window_ended"
+  | "closed";
+
+export interface Participant {
+  name: string;
+  age: number;
+}
+
+export interface BookingDetailsData {
+  participants: Participant[];
+  emergency_contact_name: string | null;
+  emergency_contact_phone: string | null;
+  created_at: string | null;
+  updated_at: string | null;
+}
+
+export interface OrganizerContact {
+  email: string | null;
+  phone: string | null;
+}
+
+export interface TrekkerContact {
+  full_name: string;
+  email: string | null;
+  phone_number: string | null;
+}
+
+// Full one-booking view returned by GET /bookings/:id. The server decides what
+// is included; hidden fields arrive as null.
+export interface BookingDetail extends Booking {
+  trek: TrekWithRelations;
+  organizer_contact: OrganizerContact | null;
+  trekker: TrekkerContact;
+  details: BookingDetailsData | null;
+  details_state: DetailsState;
+}
+
+export interface BookingDetailsInput {
+  participants: Participant[];
+  emergency_contact_name: string;
+  emergency_contact_phone: string;
+}
+
 export interface Review {
   id: string;
   user_id: string;
