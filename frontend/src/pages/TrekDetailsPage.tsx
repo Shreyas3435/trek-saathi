@@ -1,6 +1,6 @@
 import { Calendar, MapPin, Users } from "lucide-react";
 import { useState, type FormEvent } from "react";
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -20,6 +20,7 @@ export function TrekDetailsPage() {
   const [specialRequests, setSpecialRequests] = useState("");
   const [contactPhone, setContactPhone] = useState("");
   const [bookingSubmitted, setBookingSubmitted] = useState(false);
+  const [createdBookingId, setCreatedBookingId] = useState<string | null>(null);
 
   const createBooking = useCreateBooking();
   const { data: myBookings } = useMyBookings(user?.role === "trekker");
@@ -42,13 +43,14 @@ export function TrekDetailsPage() {
 
   const handleBookingSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    await createBooking.mutateAsync({
+    const booking = await createBooking.mutateAsync({
       trek_id: trek.id,
       num_participants: numParticipants,
       pickup_location: pickupLocation || undefined,
       special_requests: specialRequests || undefined,
       contact_phone: contactPhone || undefined,
     });
+    setCreatedBookingId(booking.id);
     setBookingSubmitted(true);
   };
 
@@ -244,9 +246,17 @@ export function TrekDetailsPage() {
             )}
 
             {bookingSubmitted && (
-              <p className="mt-6 rounded-xl bg-moss/10 p-4 text-sm text-moss">
-                Your booking request has been sent! The organizer will confirm it shortly.
-              </p>
+              <div className="mt-6 rounded-xl bg-moss/10 p-4 text-sm text-moss">
+                <p>Your booking request has been sent! The organizer will confirm it shortly.</p>
+                {createdBookingId && (
+                  <Link
+                    to={`/bookings/${createdBookingId}`}
+                    className="mt-2 inline-block font-medium text-blaze hover:underline"
+                  >
+                    Add booking details
+                  </Link>
+                )}
+              </div>
             )}
           </Card>
         </div>

@@ -1,6 +1,6 @@
 from sqlalchemy.orm import Session
 
-from app.models.models import Booking, BookingStatus, Trek
+from app.models.models import Booking, BookingDetails, BookingStatus, Trek
 from app.schemas.booking import BookingCreate
 
 
@@ -33,6 +33,10 @@ def update_booking_status(db: Session, booking: Booking, new_status: BookingStat
     """Transition a booking's status, adjusting Trek.available_seats to match:
     seats are taken when a booking becomes CONFIRMED, and given back if a
     CONFIRMED booking is later REJECTED or CANCELLED."""
+    # Lock only the bookings row (of=Booking) so a details save in another
+    # transaction cannot land after this status change. No-op on SQLite.
+    db.query(Booking).filter(Booking.id == booking.id).with_for_update(of=Booking).first()
+
     old_status = booking.status
     trek = booking.trek
 
@@ -49,6 +53,11 @@ def update_booking_status(db: Session, booking: Booking, new_status: BookingStat
     elif new_status in (BookingStatus.REJECTED, BookingStatus.CANCELLED):
         if old_status == BookingStatus.CONFIRMED:
             trek.available_seats += booking.num_participants
+        # Rejecting or cancelling deletes the sensitive details in the same
+        # transaction, so they are not retained once the booking is dead.
+        db.query(BookingDetails).filter(BookingDetails.booking_id == booking.id).delete(
+            synchronize_session=False
+        )
 
     booking.status = new_status
     db.add(trek)

@@ -2,6 +2,7 @@ import enum
 import uuid
 
 from sqlalchemy import (
+    JSON,
     Boolean,
     Column,
     DateTime,
@@ -161,6 +162,34 @@ class Booking(Base):
 
     user = relationship("User", back_populates="bookings")
     trek = relationship("Trek", back_populates="bookings")
+    details = relationship(
+        "BookingDetails",
+        back_populates="booking",
+        uselist=False,
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )
+
+
+class BookingDetails(Base):
+    __tablename__ = "booking_details"
+
+    # One-to-one extension of a booking. Split into its own table so the base
+    # booking flow is untouched and the sensitive participant/emergency-contact
+    # data can be deleted independently (on reject/cancel, or by the trekker).
+    booking_id = Column(
+        String,
+        ForeignKey("bookings.id", ondelete="CASCADE"),
+        primary_key=True,
+    )
+    # List of {"name": str, "age": int}.
+    participants = Column(JSON, nullable=True)
+    emergency_contact_name = Column(String, nullable=True)
+    emergency_contact_phone = Column(String, nullable=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=True)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=True)
+
+    booking = relationship("Booking", back_populates="details")
 
 
 class Review(Base):

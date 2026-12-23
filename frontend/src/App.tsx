@@ -33,9 +33,11 @@ import { BookingRequestsPage } from "@/pages/organizer/BookingRequestsPage";
 import { ManageTreksPage } from "@/pages/organizer/ManageTreksPage";
 import { OnboardingPage } from "@/pages/organizer/OnboardingPage";
 import { OrganizationProfilePage } from "@/pages/organizer/OrganizationProfilePage";
+import { OrganizerBookingPage } from "@/pages/organizer/OrganizerBookingPage";
 import { OrganizerDashboardPage } from "@/pages/organizer/OrganizerDashboardPage";
 import { ReviewsPage } from "@/pages/organizer/ReviewsPage";
 import { TrekFormPage } from "@/pages/organizer/TrekFormPage";
+import { BookingDetailsPage } from "@/pages/trekker/BookingDetailsPage";
 import { BookingHistoryPage } from "@/pages/trekker/BookingHistoryPage";
 import { ProfileSettingsPage } from "@/pages/trekker/ProfileSettingsPage";
 import { TrekkerDashboardPage } from "@/pages/trekker/TrekkerDashboardPage";
@@ -107,6 +109,23 @@ export function App() {
           element={
             <ProtectedRoute allowedRoles={["organizer"]}>
               <OnboardingPage />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/bookings/:bookingId"
+          element={
+            <ProtectedRoute allowedRoles={["trekker"]}>
+              <BookingDetailsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/organizer/bookings/:bookingId"
+          element={
+            <ProtectedRoute allowedRoles={["organizer"]}>
+              <OrganizerBookingPage />
             </ProtectedRoute>
           }
         />
