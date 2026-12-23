@@ -3,7 +3,7 @@ from datetime import datetime
 from pydantic import BaseModel, Field
 
 from app.models.models import DifficultyLevel
-from app.schemas.user import OrganizerProfileOut
+from app.schemas.user import OrganizerPublicOut
 
 
 class DestinationOut(BaseModel):
@@ -73,7 +73,7 @@ class TrekOut(TrekBase):
 
 
 class TrekWithRelations(TrekOut):
-    organizer: OrganizerProfileOut
+    organizer: OrganizerPublicOut
     destination: DestinationOut
 
     model_config = {"from_attributes": True}
