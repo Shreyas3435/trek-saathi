@@ -1,37 +1,99 @@
-# Trek Platform
+<p align="center"><img src=".github/banner.svg" width="100%" alt="Trek Saathi: a trail climbing a mountain to a flag"></p>
 
-A centralized discovery and booking platform for trekking in India, starting with
-Karnataka / the Western Ghats. Three roles — trekker, trek organizer, platform
-admin — share one FastAPI + Postgres backend and one React + TypeScript frontend.
+# Trek Saathi
 
-MVP booking is a request model (organizer confirms manually); no payments,
-notifications, or real-time seat locking yet — see the project brief for the
-full list of deliberate MVP exclusions and locked-in architecture decisions.
+**Find a trek in the Western Ghats, and book it with an organizer you can check.** A discovery and booking platform for trekking in India, starting with Karnataka.
 
-## Structure
+### [Open the live site](https://trek-saathi.vercel.app)
 
+> [!IMPORTANT]
+> **You're welcome to read this code. To run, copy, change or share it, [ask me first](https://github.com/Shreyas3435/trek-saathi/issues/new?title=Permission%20request&body=Who%20I%20am%3A%0A%0AWhat%20I%20want%20to%20use%3A%0A%0AWhat%20for%3A%0A).** It is not open source.
+
+## Three people, one trek
+
+```mermaid
+sequenceDiagram
+    actor T as Trekker
+    participant S as Trek Saathi
+    actor O as Organizer
+    actor A as Admin
+    O->>S: Applies to list treks
+    A->>S: Verifies the organizer
+    O->>S: Publishes a trek with dates and seats
+    T->>S: Asks for 2 seats
+    S->>O: Booking request
+    O->>S: Confirms
+    S->>T: You're going
 ```
-backend/    FastAPI + SQLAlchemy 2.0 + Alembic + PostgreSQL — see backend/README.md
-frontend/   React 18 + TypeScript + Vite + Tailwind CSS v3    — see frontend/README.md
+
+<details>
+<summary><b>I'm a trekker</b></summary>
+
+Search destinations and treks, see them on a map, look up who runs each one, save favourites, ask for seats and follow your bookings.
+</details>
+
+<details>
+<summary><b>I'm an organizer</b></summary>
+
+Set up your profile, publish treks, answer booking requests and read your reviews.
+</details>
+
+<details>
+<summary><b>I'm the admin</b></summary>
+
+Verify organizers, manage destinations and look after users.
+</details>
+
+## What it doesn't do yet
+
+Booking is a request that the organizer confirms by hand. There are no payments, no notifications and no live seat locking. These were left out of the first version on purpose.
+
+## Run it, once you have permission
+
+You need Python, Node.js and a Postgres database. FastAPI and SQLAlchemy 2 run the backend; React 18, TypeScript, Vite and Tailwind run the page.
+
+<details>
+<summary><b>1. Backend</b></summary>
+
+```sh
+cd backend
+python -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+cp .env.example .env             # set DATABASE_URL and SECRET_KEY
+alembic upgrade head
+python -m scripts.seed           # optional sample data
+uvicorn app.main:app
 ```
 
-## Quick start
+API docs: <http://localhost:8000/docs>
+</details>
 
-1. `backend/`: create a venv, `pip install -r requirements.txt`, copy `.env.example`
-   to `.env` and point `DATABASE_URL` at a real Postgres instance, then
-   `alembic upgrade head` and optionally `python -m scripts.seed` for sample data.
-2. `frontend/`: `npm install`, copy `.env.example` to `.env`.
-3. Run both (`uvicorn app.main:app` in `backend/`, `npm run dev` in `frontend/`)
-   and open http://localhost:5173.
+<details>
+<summary><b>2. Page</b></summary>
 
-Seeded accounts (all passwords `password123`): `trekker@trekplatform.dev`,
-`organizer1@trekplatform.dev` / `organizer2@trekplatform.dev`,
-`admin@trekplatform.dev`.
+```sh
+cd frontend
+npm install
+cp .env.example .env
+npm run dev
+```
+
+Open <http://localhost:5173>.
+</details>
+
+> [!CAUTION]
+> The sample data creates accounts with a simple, known password (see `backend/scripts/seed.py`). Use it on your own machine only, never on a public site.
 
 ## Deploying
 
-Split hosting is the recommended path — the frontend is a static Vite build
-(Vercel), the backend is a long-running process that doesn't fit Vercel's
-serverless model (Railway, Render, or Fly.io), and the database is managed
-Postgres (Neon, Supabase, or the backend host's own addon). Full details in
-each package's README.
+The page is a static build and suits Vercel. The backend is a long-running process, so it needs a host such as Railway, Render or Fly.io, with managed Postgres from Neon, Supabase or the host. Details are in [backend/README.md](backend/README.md) and [frontend/README.md](frontend/README.md).
+
+## Want to use it?
+
+Ask, and tell me what you have in mind.
+
+- [Open a permission request](https://github.com/Shreyas3435/trek-saathi/issues/new?title=Permission%20request&body=Who%20I%20am%3A%0A%0AWhat%20I%20want%20to%20use%3A%0A%0AWhat%20for%3A%0A) (public, with the questions filled in)
+- Email [shreyass3435@gmail.com](mailto:shreyass3435@gmail.com) if you'd rather keep it private
+
+Please wait for a yes before you use anything. The full terms are in [LICENSE](LICENSE).
