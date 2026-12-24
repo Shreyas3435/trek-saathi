@@ -4,7 +4,7 @@ import { useSearchParams } from "react-router-dom";
 import { TrekCard } from "@/components/TrekCard";
 import { cn } from "@/lib/utils";
 import { useTreks } from "@/queries/treks";
-import type { DifficultyLevel } from "@/types";
+import type { DifficultyLevel, TrekSort } from "@/types";
 
 const DIFFICULTIES: { value: DifficultyLevel | "all"; label: string }[] = [
   { value: "all", label: "All" },
@@ -14,14 +14,24 @@ const DIFFICULTIES: { value: DifficultyLevel | "all"; label: string }[] = [
   { value: "challenging", label: "Challenging" },
 ];
 
+const SORTS: { value: TrekSort; label: string }[] = [
+  { value: "date_asc", label: "Date: soonest" },
+  { value: "date_desc", label: "Date: latest" },
+  { value: "price_asc", label: "Price: low to high" },
+  { value: "price_desc", label: "Price: high to low" },
+  { value: "newest", label: "Recently added" },
+];
+
 export function SearchResultsPage() {
   const [searchParams] = useSearchParams();
   const [search, setSearch] = useState(searchParams.get("q") ?? "");
   const [difficulty, setDifficulty] = useState<DifficultyLevel | "all">("all");
+  const [sort, setSort] = useState<TrekSort>("date_asc");
 
   const { data: treks, isLoading } = useTreks({
     search: search || undefined,
     difficulty: difficulty === "all" ? undefined : difficulty,
+    sort,
   });
 
   return (
@@ -35,7 +45,7 @@ export function SearchResultsPage() {
           placeholder="Search by trek name..."
           className="h-11 w-full max-w-sm rounded-full border border-moss/30 bg-white px-4 text-sm focus:outline-none focus:ring-2 focus:ring-blaze/50"
         />
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {DIFFICULTIES.map((d) => (
             <button
               key={d.value}
@@ -51,6 +61,21 @@ export function SearchResultsPage() {
               {d.label}
             </button>
           ))}
+          <label className="sr-only" htmlFor="trek-sort">
+            Sort treks
+          </label>
+          <select
+            id="trek-sort"
+            value={sort}
+            onChange={(e) => setSort(e.target.value as TrekSort)}
+            className="h-9 rounded-full border border-moss/30 bg-white px-4 text-sm text-pine/80 focus:outline-none focus:ring-2 focus:ring-blaze/50"
+          >
+            {SORTS.map((s) => (
+              <option key={s.value} value={s.value}>
+                {s.label}
+              </option>
+            ))}
+          </select>
         </div>
       </div>
 

@@ -1,3 +1,5 @@
+import enum
+
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session, joinedload
 
@@ -7,6 +9,28 @@ from app.models.models import DifficultyLevel, OrganizerProfile, Trek, User, Use
 from app.schemas.trek import TrekCreate, TrekOut, TrekUpdate, TrekWithRelations
 
 router = APIRouter()
+
+
+class TrekSort(str, enum.Enum):
+    """How the public trek listing is ordered. `date_asc` is the default and
+    keeps the historical behaviour (soonest trek first)."""
+
+    date_asc = "date_asc"
+    date_desc = "date_desc"
+    price_asc = "price_asc"
+    price_desc = "price_desc"
+    newest = "newest"
+
+
+# Each option maps to an ordering. Trek.id is always the final tie-breaker so
+# the order stays stable when the primary sort key ties.
+_SORT_ORDER = {
+    TrekSort.date_asc: (Trek.trek_date.asc(), Trek.id.asc()),
+    TrekSort.date_desc: (Trek.trek_date.desc(), Trek.id.asc()),
+    TrekSort.price_asc: (Trek.price.asc(), Trek.id.asc()),
+    TrekSort.price_desc: (Trek.price.desc(), Trek.id.asc()),
+    TrekSort.newest: (Trek.created_at.desc(), Trek.id.asc()),
+}
 
 
 def _get_organizer_profile_or_404(db: Session, user: User) -> OrganizerProfile:
@@ -40,6 +64,7 @@ def list_treks(
     max_price: float | None = None,
     is_featured: bool | None = None,
     search: str | None = None,
+    sort: TrekSort = TrekSort.date_asc,
     db: Session = Depends(get_db),
 ) -> list[Trek]:
     query = db.query(Trek).filter(Trek.is_active.is_(True))
@@ -59,7 +84,7 @@ def list_treks(
     if search:
         query = query.filter(Trek.title.ilike(f"%{search}%"))
 
-    return query.order_by(Trek.trek_date.asc()).all()
+    return query.order_by(*_SORT_ORDER[sort]).all()
 
 
 @router.get("/organizer/mine", response_model=list[TrekOut])
