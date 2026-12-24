@@ -2,6 +2,7 @@ export type UserRole = "trekker" | "organizer" | "admin";
 export type VerificationStatus = "unverified" | "pending" | "verified" | "rejected";
 export type DifficultyLevel = "easy" | "moderate" | "difficult" | "challenging";
 export type BookingStatus = "pending" | "confirmed" | "rejected" | "cancelled";
+export type TrekSort = "date_asc" | "date_desc" | "price_asc" | "price_desc" | "newest";
 
 export interface User {
   id: string;

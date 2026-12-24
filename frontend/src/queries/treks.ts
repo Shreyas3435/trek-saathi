@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 
 import { api } from "@/lib/api";
-import type { DifficultyLevel, Trek, TrekWithRelations } from "@/types";
+import type { DifficultyLevel, Trek, TrekSort, TrekWithRelations } from "@/types";
 
 export interface TrekFilters {
   destination_id?: string;
@@ -11,6 +11,7 @@ export interface TrekFilters {
   max_price?: number;
   is_featured?: boolean;
   search?: string;
+  sort?: TrekSort;
 }
 
 export function useTreks(filters: TrekFilters = {}) {
