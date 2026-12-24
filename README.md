@@ -2,6 +2,11 @@
 
 # Trek Saathi
 
+![backend](https://img.shields.io/badge/backend-FastAPI%20%2B%20SQLAlchemy%202-009485)
+![frontend](https://img.shields.io/badge/frontend-React%2018%20%2B%20TypeScript-3178C6)
+![database](https://img.shields.io/badge/database-PostgreSQL-336791)
+![licence](https://img.shields.io/badge/licence-permission%20required-A33)
+
 **Find a trek in the Western Ghats, and book it with an organizer you can check.** A discovery and booking platform for trekking in India, starting with Karnataka.
 
 ### [Open the live site](https://trek-saathi.vercel.app)
@@ -44,6 +49,19 @@ Set up your profile, publish treks, answer booking requests and read your review
 Verify organizers, manage destinations and look after users.
 </details>
 
+## How it fits together
+
+One React page talks to one FastAPI backend over a REST API, and the backend keeps everything in PostgreSQL. The map is loaded only when a visitor asks for it, so it stays out of the main bundle.
+
+```mermaid
+flowchart LR
+    U([Visitor]) --> FE["Frontend<br/>React 18 · TypeScript · Vite · Tailwind"]
+    FE -->|"REST · /api/v1"| BE["Backend<br/>FastAPI · SQLAlchemy 2"]
+    BE --> DB[("PostgreSQL")]
+    BE -. "Alembic migrations" .-> DB
+    FE -. "Show map (OpenStreetMap tiles)" .-> OSM([Tile provider])
+```
+
 ## What it doesn't do yet
 
 Booking is a request that the organizer confirms by hand. There are no payments, no notifications and no live seat locking. These were left out of the first version on purpose.
@@ -84,6 +102,31 @@ Open <http://localhost:5173>.
 
 > [!CAUTION]
 > The sample data creates accounts with a simple, known password (see `backend/scripts/seed.py`). Use it on your own machine only, never on a public site.
+
+<details>
+<summary><b>Where things live</b></summary>
+
+```text
+trek-saathi/
+├─ backend/              FastAPI + SQLAlchemy 2 + Alembic + PostgreSQL
+│  ├─ app/
+│  │  ├─ api/v1/         routes (auth, treks, bookings, organizers, reviews, …)
+│  │  ├─ models/         SQLAlchemy models
+│  │  ├─ schemas/        Pydantic request / response models
+│  │  ├─ services/       booking & seat-availability logic
+│  │  └─ core/           config, security, shared dependencies
+│  ├─ alembic/           database migrations
+│  └─ tests/             pytest
+└─ frontend/             React 18 + TypeScript + Vite + Tailwind
+   └─ src/
+      ├─ pages/          one file per route
+      ├─ components/     shared UI, layout and map
+      ├─ queries/        TanStack Query hooks, one per resource
+      └─ context/        JWT-backed auth state
+```
+
+Each package has its own README with the details: [backend/README.md](backend/README.md), [frontend/README.md](frontend/README.md).
+</details>
 
 ## Deploying
 
